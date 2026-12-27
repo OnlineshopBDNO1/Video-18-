@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeleStream Hub — Exclusive Telegram Videos</title>
+  <meta name="description" content="Explore premium video thumbnails and join exclusive Telegram channels instantly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-primary: #07090e;
+      --bg-card: rgba(17, 23, 36, 0.78);
+      --bg-card-hover: rgba(24, 32, 50, 0.95);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --gradient-main: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #a855f7 100%);
+      --gradient-text: linear-gradient(135deg, #ffffff 10%, #7dd3fc 55%, #c084fc 100%);
+      --radius-lg: 18px;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.75);
+      --transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; }
+    .hidden { display: none !important; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 18px; }
+
+    .bg-glow { position: fixed; border-radius: 50%; filter: blur(130px); opacity: 0.22; pointer-events: none; z-index: -1; }
+    .bg-glow-1 { width: 480px; height: 480px; background: #0ea5e9; top: -160px; left: -120px; }
+    .bg-glow-2 { width: 520px; height: 520px; background: #8b5cf6; bottom: -180px; right: -140px; }
+
+    .announcement-bar {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.16));
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 9px 0;
+      font-size: 0.85rem;
+    }
+    .announcement-inner { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #e2e8f0; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; flex-shrink: 0; animation: pulseGlow 1.8s infinite; }
+
+    .setup-warning {
+      background: rgba(239, 68, 68, 0.15);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .navbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 9, 14, 0.78);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .navbar-inner { height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text-primary); font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--gradient-main); display: grid; place-items: center;
+      overflow: hidden; box-shadow: 0 4px 18px rgba(99, 102, 241, 0.38); flex-shrink: 0;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-logo svg { width: 22px; height: 22px; color: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    .nav-search, .mobile-search-wrap { position: relative; display: flex; align-items: center; }
+    .nav-search input, .mobile-search-wrap input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 10px 16px 10px 40px;
+      font-size: 0.9rem; font-family: inherit; outline: none; transition: var(--transition);
+    }
+    .nav-search input { width: 250px; }
+    .nav-search input:focus, .mobile-search-wrap input:focus {
+      border-color: var(--accent-blue); background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    .search-icon { position: absolute; left: 14px; width: 16px; height: 16px; color: var(--text-muted); pointer-events: none; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 0.9rem;
+      font-family: inherit; cursor: pointer; border: none; text-decoration: none; transition: var(--transition); white-space: nowrap;
+    }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-gradient { background: var(--gradient-main); color: #fff; box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35); }
+    .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(56, 189, 248, 0.45); }
+    .btn-outline { background: transparent; color: var(--text-primary); border: 1px solid var(--border-subtle); }
+    .btn-outline:hover { border-color: var(--accent-blue); background: rgba(56, 189, 248, 0.08); }
+    .btn-full { width: 100%; }
+    .btn-text { background: none; border: none; color: var(--text-muted); font-family: inherit; font-size: 0.88rem; cursor: pointer; margin-top: 10px; }
+    .btn-text:hover { color: var(--text-primary); }
+
+    .hero { text-align: center; padding: 48px 0 32px; max-width: 780px; margin: 0 auto; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero-badge svg { width: 14px; height: 14px; }
+    .hero-title {
+      font-size: clamp(1.9rem, 4.5vw, 3.1rem); font-weight: 800; line-height: 1.16; letter-spacing: -0.03em;
+      background: var(--gradient-text); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 14px;
+    }
+    .hero-subtitle { color: var(--text-secondary); font-size: clamp(0.95rem, 2vw, 1.08rem); margin-bottom: 24px; }
+    .hero-stats { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      padding: 8px 15px; border-radius: 999px; font-size: 0.85rem; color: var(--text-secondary);
+    }
+    .stat-pill svg { width: 15px; height: 15px; color: var(--accent-blue); }
+    .stat-pill strong { color: var(--text-primary); }
+
+    .controls-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      margin-bottom: 26px; padding: 14px 16px; background: rgba(15, 20, 32, 0.65);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); backdrop-filter: blur(12px);
+    }
+    .category-pills { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+    .category-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); color: var(--text-secondary);
+      padding: 8px 16px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; font-family: inherit;
+      cursor: pointer; white-space: nowrap; transition: var(--transition);
+    }
+    .cat-pill:hover { color: var(--text-primary); border-color: rgba(255, 255, 255, 0.22); }
+    .cat-pill.active { background: var(--gradient-main); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3); }
+    .sort-wrap {
+      display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle); padding: 0 12px; border-radius: 10px;
+    }
+    .sort-wrap svg { width: 15px; height: 15px; color: var(--text-muted); }
+    .sort-wrap select { background: transparent; border: none; color: var(--text-primary); font-family: inherit; font-size: 0.86rem; font-weight: 600; padding: 9px 4px; outline: none; cursor: pointer; }
+    .sort-wrap select option { background: #0f172a; color: #fff; }
+
+    .video-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 22px; margin-bottom: 56px; }
+    @media (min-width: 640px) { .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .video-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .video-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+      overflow: hidden; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; animation: fadeSlideUp 0.45s ease backwards;
+    }
+    .video-card:hover {
+      transform: translateY(-6px); background: var(--bg-card-hover); border-color: var(--border-glow);
+      box-shadow: 0 20px 40px -15px rgba(14, 165, 233, 0.25);
+    }
+    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #0f172a; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .video-card:hover .thumb-wrap img { transform: scale(1.07); }
+    .thumb-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(7, 9, 14, 0.25) 0%, rgba(7, 9, 14, 0.1) 45%, rgba(7, 9, 14, 0.78) 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .play-btn {
+      width: 60px; height: 60px; border-radius: 50%; background: rgba(14, 165, 233, 0.88);
+      backdrop-filter: blur(8px); display: grid; place-items: center; color: #fff;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5); transition: var(--transition);
+    }
+    .play-btn svg { width: 26px; height: 26px; fill: #fff; margin-left: 3px; }
+    .video-card:hover .play-btn {
+      transform: scale(1.12); background: var(--gradient-main);
+      box-shadow: 0 0 0 12px rgba(56, 189, 248, 0.18), 0 10px 30px rgba(99, 102, 241, 0.5);
+    }
+    .thumb-badges { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+    .cat-badge { background: rgba(7, 9, 14, 0.72); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f0; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .quality-badge { background: var(--gradient-main); color: #fff; padding: 4px 9px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
+
+    .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-desc { font-size: 0.87rem; color: var(--text-secondary); margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+    .card-meta { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 0.8rem; color: var(--text-muted); }
+    .meta-left { display: flex; align-items: center; gap: 12px; }
+    .meta-item { display: inline-flex; align-items: center; gap: 5px; }
+    .meta-item svg { width: 14px; height: 14px; color: var(--accent-blue); }
+    .tg-cta-label { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-blue); font-weight: 600; }
+    .tg-cta-label svg { width: 13px; height: 13px; }
+
+    .skeleton-card {
+      height: 310px; border-radius: var(--radius-lg);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 255, 255, 0.04) 75%);
+      background-size: 200% 100%; animation: shimmer 1.4s infinite; border: 1px solid var(--border-subtle);
+    }
+    .empty-state { text-align: center; padding: 64px 20px; background: var(--bg-card); border: 1px dashed var(--border-subtle); border-radius: var(--radius-lg); margin-bottom: 50px; }
+    .empty-icon { width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.05); display: grid; place-items: center; color: var(--text-muted); }
+    .empty-state h3 { margin-bottom: 6px; }
+    .empty-state p { color: var(--text-secondary); margin-bottom: 18px; font-size: 0.92rem; }
+
+    .redirect-modal { position: fixed; inset: 0; z-index: 100; background: rgba(4, 6, 12, 0.82); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .redirect-card { width: 100%; max-width: 390px; background: #111827; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 22px; padding: 30px 26px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8); }
+    .redirect-spinner { width: 62px; height: 62px; margin: 0 auto 16px; border-radius: 50%; background: var(--gradient-main); display: grid; place-items: center; color: #fff; animation: pulseGlow 1.3s infinite; }
+    .redirect-spinner svg { width: 26px; height: 26px; }
+    .redirect-card h3 { font-size: 1.2rem; margin-bottom: 6px; }
+    .redirect-card p { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 18px; }
+    .redirect-progress { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; margin-bottom: 20px; }
+    .redirect-progress-bar { height: 100%; width: 0%; background: var(--gradient-main); animation: fillProgress 0.75s ease forwards; }
+
+    .footer { border-top: 1px solid var(--border-subtle); background: rgba(7, 9, 14, 0.85); padding: 26px 0; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .footer-brand span { font-weight: 700; font-size: 1rem; }
+    .footer-brand p { color: var(--text-muted); font-size: 0.83rem; margin-top: 3px; }
+    .footer-tg-link { display: inline-flex; align-items: center; gap: 7px; color: var(--accent-blue); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+
+    .mobile-only { display: flex; width: 100%; }
+    .mobile-search-wrap input { width: 100%; }
+    .desktop-only { display: none; }
+    @media (min-width: 768px) { .mobile-only { display: none; } .desktop-only { display: flex; } }
+
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @keyframes pulseGlow { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); } 50% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); } }
+    @keyframes fillProgress { from { width: 0%; } to { width: 100%; } }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div id="announcement-bar" class="announcement-bar hidden">
+    <div class="container announcement-inner">
+      <span class="pulse-dot"></span>
+      <p id="announcement-text"></p>
+    </div>
+  </div>
+
+  <div id="setup-warning" class="setup-warning hidden">
+    <i data-lucide="alert-triangle"></i>
+    <span>Firebase not configured! Paste your <strong>firebaseConfig</strong> inside <code>index.html</code>.</span>
+  </div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="./index.html" class="brand">
+        <div id="brand-logo-wrap" class="brand-logo"><i data-lucide="play-circle"></i></div>
+        <span id="site-name" class="brand-name">TeleStream Hub</span>
+      </a>
+
+      <div class="nav-actions">
+        <div class="nav-search desktop-only">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="desktop-search" placeholder="Search videos, titles..." autocomplete="off" />
+        </div>
+        <a id="main-telegram-btn" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="btn btn-gradient">
+          <i data-lucide="send"></i>
+          <span>Join Telegram</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div id="hero-badge" class="hero-badge">
+        <i data-lucide="sparkles"></i>
+        <span>EXCLUSIVE TELEGRAM CHANNELS</span>
+      </div>
+      <h1 id="hero-title" class="hero-title">Watch Premium Videos Instantly on Telegram</h1>
+      <p id="hero-subtitle" class="hero-subtitle">
+        Browse curated collections below. Click any thumbnail to unlock direct access in our official Telegram groups.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-pill"><i data-lucide="film"></i><span><strong id="total-videos-count">0</strong> Videos Available</span></div>
+        <div class="stat-pill"><i data-lucide="zap"></i><span>Instant Telegram Access</span></div>
+      </div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="mobile-search-wrap mobile-only">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="mobile-search" placeholder="Search videos..." autocomplete="off" />
+      </div>
+
+      <div id="category-filters" class="category-pills">
+        <button class="cat-pill active" data-category="all">All</button>
+      </div>
+
+      <div class="sort-wrap">
+        <i data-lucide="arrow-up-down"></i>
+        <select id="sort-select" aria-label="Sort posts">
+          <option value="newest">Newest First</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="video-grid" class="video-grid" aria-live="polite">
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </section>
+
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-icon"><i data-lucide="video-off"></i></div>
+      <h3>No Videos Found</h3>
+      <p>Try adjusting your search or selecting a different category.</p>
+      <button id="reset-filters-btn" class="btn btn-outline">Reset Filters</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span id="footer-site-name">TeleStream Hub</span>
+        <p id="footer-text">© 2026 TeleStream Hub. All rights reserved.</p>
+      </div>
+      <div class="footer-links">
+        <a id="footer-telegram-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="footer-tg-link">
+          <i data-lucide="send"></i>
+          <span>Official Telegram</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="redirect-modal" class="redirect-modal hidden" role="dialog" aria-modal="true">
+    <div class="redirect-card">
+      <div class="redirect-spinner"><i data-lucide="send"></i></div>
+      <h3>Connecting to Telegram</h3>
+      <p id="redirect-post-title">Opening video channel...</p>
+      <div class="redirect-progress"><div class="redirect-progress-bar"></div></div>
+      <a id="manual-redirect-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gradient btn-full">
+        <span>Open Telegram Now</span>
+        <i data-lucide="external-link"></i>
+      </a>
+      <button id="close-redirect-btn" class="btn-text">Cancel</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, updateDoc, query, where, increment
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // ========================================================
+    // FIREBASE CONFIGURATION (এখানে আপনার Firebase Config বসান)
+    // ========================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_API_KEY");
+    const app = isConfigured ? initializeApp(firebaseConfig) : null;
+    const db = app ? getFirestore(app) : null;
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function sanitizeLinkUrl(url, fallback = '#') {
+      if (!url || typeof url !== 'string') return fallback;
+      const trimmed = url.trim();
+      if (/^(https?:\/\/|tg:\/\/)/i.test(trimmed)) return trimmed;
+      if (trimmed.startsWith('t.me/')) return 'https://' + trimmed;
+      return fallback;
+    }
+
+    function sanitizeImageUrl(url, fallback = '') {
+      if (!url || typeof url !== 'string') return fallback;
+      const trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed)) return trimmed;
+      return fallback;
+    }
+
+    function toMillis(ts) {
+      if (!ts) return Date.now();
+      if (typeof ts.toMillis === 'function') return ts.toMillis();
+      if (ts.seconds) return ts.seconds * 1000;
+      return new Date(ts).getTime() || Date.now();
+    }
+
+    function formatNumber(num) {
+      const n = Number(num) || 0;
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return n.toLocaleString();
+    }
+
+    function timeAgo(ts) {
+      const seconds = Math.floor((Date.now() - toMillis(ts)) / 1000);
+      if (seconds < 60) return 'Just now';
+      const intervals = [
+        { label: 'y', secs: 31536000 },
+        { label: 'mo', secs: 2592000 },
+        { label: 'd', secs: 86400 },
+        { label: 'h', secs: 3600 },
+        { label: 'm', secs: 60 }
+      ];
+      for (const item of intervals) {
+        const count = Math.floor(seconds / item.secs);
+        if (count >= 1) return `${count}${item.label} ago`;
+      }
+      return 'Just now';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+
+      const els = {
+        setupWarning: document.getElementById('setup-warning'),
+        announcementBar: document.getElementById('announcement-bar'),
+        announcementText: document.getElementById('announcement-text'),
+        brandLogoWrap: document.getElementById('brand-logo-wrap'),
+        siteName: document.getElementById('site-name'),
+        mainTelegramBtn: document.getElementById('main-telegram-btn'),
+        heroBadge: document.getElementById('hero-badge'),
+        heroTitle: document.getElementById('hero-title'),
+        heroSubtitle: document.getElementById('hero-subtitle'),
+        totalVideosCount: document.getElementById('total-videos-count'),
+        desktopSearch: document.getElementById('desktop-search'),
+        mobileSearch: document.getElementById('mobile-search'),
+        categoryFilters: document.getElementById('category-filters'),
+        sortSelect: document.getElementById('sort-select'),
+        videoGrid: document.getElementById('video-grid'),
+        emptyState: document.getElementById('empty-state'),
+        resetFiltersBtn: document.getElementById('reset-filters-btn'),
+        footerSiteName: document.getElementById('footer-site-name'),
+        footerText: document.getElementById('footer-text'),
+        footerTgLink: document.getElementById('footer-telegram-link'),
+        redirectModal: document.getElementById('redirect-modal'),
+        redirectPostTitle: document.getElementById('redirect-post-title'),
+        manualRedirectBtn: document.getElementById('manual-redirect-btn'),
+        closeRedirectBtn: document.getElementById('close-redirect-btn')
+      };
+
+      let allPosts = [];
+      let activeCategory = 'all';
+      let searchQuery = '';
+      let sortMode = 'newest';
+      let redirectTimer = null;
+
+      if (!db) {
+        els.setupWarning.classList.remove('hidden');
+        els.videoGrid.innerHTML = '';
+        els.emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      async function loadSiteData() {
+        try {
+          const [settingsSnap, postsSnap] = await Promise.all([
+            getDoc(doc(db, 'settings', 'site')).catch(() => null),
+            getDocs(query(collection(db, 'posts'), where('is_published', '==', true)))
+          ]);
+
+          if (settingsSnap && settingsSnap.exists()) {
+            applySiteSettings(settingsSnap.data());
+          }
+
+          allPosts = postsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          allPosts.sort((a, b) => toMillis(b.created_at) - toMillis(a.created_at));
+
+          els.totalVideosCount.textContent = allPosts.length;
+          renderCategories();
+          renderPosts();
+        } catch (err) {
+          console.error('Failed to load content:', err);
+          els.videoGrid.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+        }
+      }
+
+      function applySiteSettings(s) {
+        if (s.site_name) {
+          document.title = `${s.site_name} — Exclusive Telegram Videos`;
+          els.siteName.textContent = s.site_name;
+          els.footerSiteName.textContent = s.site_name;
+        }
+        if (s.logo_url) {
+          const safeLogo = sanitizeImageUrl(s.logo_url, '');
+          if (safeLogo) {
+            els.brandLogoWrap.innerHTML = `<img src="${escapeHtml(safeLogo)}" alt="Logo" />`;
+          }
+        }
+        const safeTg = sanitizeLinkUrl(s.main_telegram_link, 'https://t.me/');
+        els.mainTelegramBtn.href = safeTg;
+        els.footerTgLink.href = safeTg;
+
+        if (s.hero_badge) els.heroBadge.querySelector('span').textContent = s.hero_badge;
+        if (s.hero_title) els.heroTitle.textContent = s.hero_title;
+        if (s.hero_subtitle) els.heroSubtitle.textContent = s.hero_subtitle;
+        if (s.footer_text) els.footerText.textContent = s.footer_text;
+
+        if (s.show_announcement && s.announcement_text) {
+          els.announcementText.textContent = s.announcement_text;
+          els.announcementBar.classList.remove('hidden');
+        } else {
+          els.announcementBar.classList.add('hidden');
+        }
+      }
+
+      function renderCategories() {
+        const categories = ['all', ...new Set(allPosts.map((p) => p.category).filter(Boolean))];
+        els.categoryFilters.innerHTML = categories
+          .map((cat) => {
+            const label = cat === 'all' ? 'All' : escapeHtml(cat);
+            const activeClass = cat === activeCategory ? 'active' : '';
+            return `<button class="cat-pill ${activeClass}" data-category="${escapeHtml(cat)}">${label}</button>`;
+          })
+          .join('');
+
+        els.categoryFilters.querySelectorAll('.cat-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.dataset.category;
+            renderCategories();
+            renderPosts();
+          });
+        });
+      }
+
+      function renderPosts() {
+        let filtered = allPosts.filter((post) => {
+          const matchesCat = activeCategory === 'all' || post.category === activeCategory;
+          const q = searchQuery.toLowerCase();
+          const matchesSearch =
+            !q ||
+            (post.title && post.title.toLowerCase().includes(q)) ||
+            (post.description && post.description.toLowerCase().includes(q)) ||
+            (post.category && post.category.toLowerCase().includes(q));
+          return matchesCat && matchesSearch;
+        });
+
+        if (sortMode === 'popular') {
+          filtered = [...filtered].sort((a, b) => (b.clicks || 0) - (a.clicks || 0));
+        } else {
+          filtered = [...filtered].sort((a, b) => toMillis(b.created_at) - toMillis(a.created_at));
+        }
+
+        if (filtered.length === 0) {
+          els.videoGrid.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+
+        els.videoGrid.innerHTML = filtered
+          .map((post, idx) => {
+            const safeThumb = sanitizeImageUrl(post.thumbnail_url, '');
+            const safeTitle = escapeHtml(post.title);
+            const safeDesc = escapeHtml(post.description || 'Tap to watch full video inside our Telegram channel.');
+            const safeCat = escapeHtml(post.category || 'Video');
+            const safeBadge = escapeHtml(post.badge_text || 'HD');
+            const clicksText = formatNumber(post.clicks || 0);
+            const timeText = timeAgo(post.created_at);
+
+            return `
+              <article class="video-card" data-id="${escapeHtml(post.id)}" style="animation-delay: ${Math.min(idx * 45, 350)}ms">
+                <div class="thumb-wrap">
+                  <img src="${escapeHtml(safeThumb)}" alt="${safeTitle}" loading="lazy" />
+                  <div class="thumb-overlay">
+                    <div class="play-btn"><i data-lucide="play"></i></div>
+                  </div>
+                  <div class="thumb-badges">
+                    <span class="cat-badge">${safeCat}</span>
+                    ${safeBadge ? `<span class="quality-badge">${safeBadge}</span>` : ''}
+                  </div>
+                </div>
+                <div class="card-body">
+                  <h2 class="card-title">${safeTitle}</h2>
+                  <p class="card-desc">${safeDesc}</p>
+                  <div class="card-meta">
+                    <div class="meta-left">
+                      <span class="meta-item" title="Total Clicks">
+                        <i data-lucide="eye"></i>
+                        <span class="click-count">${clicksText}</span>
+                      </span>
+                      <span class="meta-item">
+                        <i data-lucide="clock"></i>
+                        <span>${timeText}</span>
+                      </span>
+                    </div>
+                    <span class="tg-cta-label">
+                      <i data-lucide="send"></i>
+                      <span>Watch</span>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        lucide.createIcons();
+
+        els.videoGrid.querySelectorAll('.video-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const post = allPosts.find((p) => p.id === card.dataset.id);
+            if (post) handleCardClick(post, card);
+          });
+        });
+      }
+
+      async function handleCardClick(post, cardEl) {
+        const targetUrl = sanitizeLinkUrl(post.telegram_link, '');
+        if (!targetUrl) return;
+
+        els.redirectPostTitle.textContent = post.title;
+        els.manualRedirectBtn.href = targetUrl;
+        els.redirectModal.classList.remove('hidden');
+
+        const bar = els.redirectModal.querySelector('.redirect-progress-bar');
+        bar.style.animation = 'none';
+        bar.offsetHeight;
+        bar.style.animation = 'fillProgress 0.75s ease forwards';
+
+        try {
+          await Promise.race([
+            updateDoc(doc(db, 'posts', post.id), { clicks: increment(1) }),
+            new Promise((resolve) => setTimeout(resolve, 900))
+          ]);
+          post.clicks = (post.clicks || 0) + 1;
+          const countSpan = cardEl.querySelector('.click-count');
+          if (countSpan) countSpan.textContent = formatNumber(post.clicks);
+        } catch (e) {
+          console.warn('Click tracking skipped:', e);
+        }
+
+        if (redirectTimer) clearTimeout(redirectTimer);
+        redirectTimer = setTimeout(() => {
+          const popup = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+          if (!popup) window.location.href = targetUrl;
+          els.redirectModal.classList.add('hidden');
+        }, 650);
+      }
+
+      function handleSearch(val) {
+        searchQuery = val.trim();
+        if (els.desktopSearch.value !== val) els.desktopSearch.value = val;
+        if (els.mobileSearch.value !== val) els.mobileSearch.value = val;
+        renderPosts();
+      }
+
+      els.desktopSearch.addEventListener('input', (e) => handleSearch(e.target.value));
+      els.mobileSearch.addEventListener('input', (e) => handleSearch(e.target.value));
+      els.sortSelect.addEventListener('change', (e) => { sortMode = e.target.value; renderPosts(); });
+      els.resetFiltersBtn.addEventListener('click', () => { activeCategory = 'all'; handleSearch(''); renderCategories(); });
+      els.closeRedirectBtn.addEventListener('click', () => { if (redirectTimer) clearTimeout(redirectTimer); els.redirectModal.classList.add('hidden'); });
+
+      await loadSiteData();
+    });
+  </script>
+</body>
+</html>
